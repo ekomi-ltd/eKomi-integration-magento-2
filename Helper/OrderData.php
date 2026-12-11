@@ -25,6 +25,17 @@ class OrderData extends AbstractHelper
     const PD_ORDERS_API_URL = 'https://plugins-dashboard.ekomiapps.de/api/v1/order';
 
     /**
+     * Total request timeout in seconds. Kept short because the export can run
+     * synchronously inside the order save (sales_order_save_after).
+     */
+    const PD_REQUEST_TIMEOUT = 10;
+
+    /**
+     * Connection timeout in seconds.
+     */
+    const PD_CONNECT_TIMEOUT = 3;
+
+    /**
      * @var Curl
      */
     private $curl;
@@ -179,16 +190,28 @@ class OrderData extends AbstractHelper
         }
 
         $response = null;
-        $boundary = base_convert(time(), 10, 36);
         try {
-            $this->curl->setHeaders(['ContentType:multipart/form-data;boundary=' . $boundary]);
+            // Magento's Curl client expects headers as name => value pairs.
+            // The Plugins Dashboard reads the raw JSON request body.
+            $this->curl->setHeaders(['Content-Type' => 'application/json']);
+            $this->curl->setTimeout(self::PD_REQUEST_TIMEOUT);
+            $this->curl->setOption(CURLOPT_CONNECTTIMEOUT, self::PD_CONNECT_TIMEOUT);
             $this->curl->setOption(CURLOPT_RETURNTRANSFER, true);
             $this->curl->setOption(CURLOPT_CUSTOMREQUEST, 'PUT');
             $this->curl->setOption(CURLOPT_POSTFIELDS, json_encode($orderData));
             $this->curl->post(self::PD_ORDERS_API_URL, $orderData);
             $response = $this->curl->getBody();
+
+            $status = (int)$this->curl->getStatus();
+            if ($status >= 400) {
+                $this->logger->warning(
+                    'eKomi order export: Plugins Dashboard responded with HTTP ' . $status
+                );
+            }
         } catch (\Exception $e) {
-            $this->logger->error($e->getMessage());
+            $this->logger->error('eKomi order export failed: ' . $e->getMessage());
+        } catch (\Throwable $e) {
+            $this->logger->error('eKomi order export failed: ' . $e->getMessage());
         }
 
         return $response;
