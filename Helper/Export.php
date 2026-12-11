@@ -16,6 +16,8 @@ use Magento\Store\Model\StoreRepository;
 use Magento\Sales\Model\OrderRepository;
 use Magento\Framework\Api\SearchCriteriaBuilder;
 use Magento\Framework\Stdlib\DateTime\DateTime;
+use Magento\Framework\App\ObjectManager;
+use Psr\Log\LoggerInterface;
 
     /**
  * Class Data
@@ -56,6 +58,11 @@ class Export extends AbstractHelper
     protected $date;
 
     /**
+     * @var LoggerInterface
+     */
+    private $logger;
+
+    /**
      * Export constructor.
      * @param Data $dataHelper
      * @param OrderData $orderDatahelper
@@ -63,6 +70,7 @@ class Export extends AbstractHelper
      * @param OrderRepository $orderRepository
      * @param SearchCriteriaBuilder $searchCriteriaBuilder
      * @param DateTime $date
+     * @param LoggerInterface|null $logger
      */
     public function __construct(
         DataHelper $dataHelper,
@@ -70,7 +78,8 @@ class Export extends AbstractHelper
         StoreRepository $storeRepository,
         OrderRepository $orderRepository,
         SearchCriteriaBuilder $searchCriteriaBuilder,
-        DateTime $date
+        DateTime $date,
+        $logger = null
     )
     {
         $this->dataHelper = $dataHelper;
@@ -79,6 +88,11 @@ class Export extends AbstractHelper
         $this->orderRepository = $orderRepository;
         $this->searchCriteriaBuilder = $searchCriteriaBuilder;
         $this->date = $date;
+        // Optional and untyped for backward compatibility (stale generated DI
+        // code) and PHP 5.5-8.5 support; resolved via ObjectManager if absent.
+        $this->logger = $logger instanceof LoggerInterface
+            ? $logger
+            : ObjectManager::getInstance()->get(LoggerInterface::class);
     }
 
     /**
@@ -148,17 +162,43 @@ class Export extends AbstractHelper
     {
         $response = [];
         foreach ($orders as $order) {
-            $statuses = explode(',', $this->dataHelper->getOrderStatus($storeId));
-            if ((is_array($statuses) && !empty($statuses) && !in_array($order->getStatus(), $statuses))) {
-                continue;
-            }
+            // One failing order must not stop the export of the others.
+            try {
+                $statuses = explode(',', (string)$this->dataHelper->getOrderStatus($storeId));
+                if ((is_array($statuses) && !empty($statuses) && !in_array($order->getStatus(), $statuses))) {
+                    continue;
+                }
 
-            $orderData = $this->orderDatahelper->getRequiredFields($order, $storeId);
-            if ($orderData != '') {
-                $response[$order->getIncrementId()] = $this->orderDatahelper->sendOrderData($orderData);
+                $orderData = $this->orderDatahelper->getRequiredFields($order, $storeId);
+                if ($this->orderDatahelper->isExportable($orderData)) {
+                    $response[$order->getIncrementId()] = $this->orderDatahelper->sendOrderData($orderData);
+                }
+            } catch (\Exception $e) {
+                $this->logOrderFailure($order, $e);
+            } catch (\Throwable $e) {
+                $this->logOrderFailure($order, $e);
             }
         }
 
         return $response;
+    }
+
+    /**
+     * @param mixed $order
+     * @param \Exception|\Throwable $e
+     * @return void
+     */
+    private function logOrderFailure($order, $e)
+    {
+        try {
+            $incrementId = is_object($order) ? $order->getIncrementId() : 'unknown';
+            $this->logger->error(
+                'eKomi cron order export failed for order ' . $incrementId . ': ' . $e->getMessage()
+            );
+        } catch (\Exception $logException) {
+            // Never let logging stop the export loop.
+        } catch (\Throwable $logException) {
+            // Never let logging stop the export loop.
+        }
     }
 }

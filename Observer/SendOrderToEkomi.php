@@ -14,6 +14,7 @@ use Magento\Framework\Event\Observer;
 use Ekomi\EkomiIntegration\Helper\Data as DataHelper;
 use Ekomi\EkomiIntegration\Helper\OrderData;
 use Psr\Log\LoggerInterface;
+use Magento\Framework\App\ObjectManager;
 
 /**
  * Class SendOrderToEkomi
@@ -43,16 +44,20 @@ class SendOrderToEkomi implements ObserverInterface
      * SendOrderToEkomi constructor.
      * @param DataHelper $dataHelper
      * @param OrderData $orderDataHelper
-     * @param LoggerInterface $logger
+     * @param LoggerInterface|null $logger
      */
     public function __construct(
         DataHelper $dataHelper,
         OrderData $orderDataHelper,
-        LoggerInterface $logger
+        $logger = null
     ) {
         $this->dataHelper = $dataHelper;
         $this->orderDataHelper = $orderDataHelper;
-        $this->logger = $logger;
+        // Optional and untyped for backward compatibility (stale generated DI
+        // code) and PHP 5.5-8.5 support; resolved via ObjectManager if absent.
+        $this->logger = $logger instanceof LoggerInterface
+            ? $logger
+            : ObjectManager::getInstance()->get(LoggerInterface::class);
     }
 
     /**
@@ -93,7 +98,7 @@ class SendOrderToEkomi implements ObserverInterface
         }
 
         $orderData = $this->orderDataHelper->getRequiredFields($order, $storeId);
-        if ($orderData != '') {
+        if ($this->orderDataHelper->isExportable($orderData)) {
             $response = $this->orderDataHelper->sendOrderData($orderData);
         }
 

@@ -274,3 +274,21 @@ Our eKomi headquarters in Berlin is the best place to start if you need help wit
 | 2.5.14  | zip (172.3 kB) | 2025-Jul-15 |
 | 2.5.15  | zip (172.5 kB) | 2026-Feb-24 |
 | 2.5.16  | zip (280.7 kB) | 2026-Oct-19 |
+
+### Release notes
+
+#### 2.5.16
+
+- PHP 8.5 compatibility.
+- The order export can no longer break order saving or checkout when the eKomi API is slow or unreachable:
+  - Logger calls are compatible with Monolog 2 and 3 (Magento 2.4.7+/2.4.8).
+  - Explicit HTTP timeouts: 10 s per request, 3 s to connect.
+  - A fresh HTTP client per request, with the correct `Content-Type: application/json` header.
+  - Payloads that can't be JSON-encoded are logged and skipped.
+  - Any export error is caught and logged, both in the order-save observer and per order in the cron export.
+- **After upgrading**, run:
+  1.  `php bin/magento setup:upgrade`
+  2.  `php bin/magento setup:di:compile` (in production mode)
+  3.  `php bin/magento cache:flush`
+
+Planned follow-up (not part of this release): move the real-time order export out of the order-save request into a message queue.

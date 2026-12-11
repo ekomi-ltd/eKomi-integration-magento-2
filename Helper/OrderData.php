@@ -12,6 +12,8 @@ namespace Ekomi\EkomiIntegration\Helper;
 use Magento\Framework\App\Helper\AbstractHelper;
 use Magento\Sales\Model\Order;
 use Magento\Framework\HTTP\Client\Curl;
+use Magento\Framework\HTTP\Client\CurlFactory;
+use Magento\Framework\App\ObjectManager;
 use Ekomi\EkomiIntegration\Helper\Data as DataHelper;
 use Psr\Log\LoggerInterface;
 
@@ -37,8 +39,14 @@ class OrderData extends AbstractHelper
 
     /**
      * @var Curl
+     * @deprecated A fresh client is created per request via $curlFactory.
      */
     private $curl;
+
+    /**
+     * @var CurlFactory
+     */
+    private $curlFactory;
 
     /**
      * @var DataHelper
@@ -52,21 +60,40 @@ class OrderData extends AbstractHelper
 
     /**
      * OrderData constructor.
-     * @param Curl $curl
+     * @param Curl $curl Kept for backward compatibility, no longer used for requests.
      * @param Data $dataHelper
      * @param LoggerInterface $logger
+     * @param CurlFactory|null $curlFactory
      */
     public function __construct(
         Curl $curl,
         DataHelper $dataHelper,
-        LoggerInterface $logger
+        LoggerInterface $logger,
+        $curlFactory = null
     )
     {
         $this->curl = $curl;
         $this->dataHelper = $dataHelper;
         $this->logger = $logger;
+        // Optional and untyped for backward compatibility (stale generated DI
+        // code) and PHP 5.5-8.5 support; resolved via ObjectManager if absent.
+        $this->curlFactory = $curlFactory instanceof CurlFactory
+            ? $curlFactory
+            : ObjectManager::getInstance()->get(CurlFactory::class);
     }
 
+    /**
+     * Whether the payload built by getRequiredFields() is worth sending.
+     *
+     * @param mixed $orderData
+     * @return bool
+     */
+    public function isExportable($orderData)
+    {
+        return is_array($orderData)
+            && !empty($orderData['shop_id'])
+            && !empty($orderData['order_data']);
+    }
 
     /**
      * Extract and format configuration fields and required order data
@@ -191,18 +218,35 @@ class OrderData extends AbstractHelper
 
         $response = null;
         try {
+            $payload = json_encode($orderData);
+            if ($payload === false || json_last_error() !== JSON_ERROR_NONE) {
+                $transactionId = isset($orderData['order_data']['transaction_id'])
+                    ? $orderData['order_data']['transaction_id']
+                    : 'unknown';
+                $this->logger->error(
+                    'eKomi order export skipped for order ' . $transactionId
+                    . ': payload could not be JSON-encoded (' . json_last_error_msg() . ')'
+                );
+                return null;
+            }
+
+            // Fresh client per request, so method, payload and timeouts never
+            // leak into other users of a shared Curl instance.
+            $curl = $this->curlFactory->create();
             // Magento's Curl client expects headers as name => value pairs.
             // The Plugins Dashboard reads the raw JSON request body.
-            $this->curl->setHeaders(['Content-Type' => 'application/json']);
-            $this->curl->setTimeout(self::PD_REQUEST_TIMEOUT);
-            $this->curl->setOption(CURLOPT_CONNECTTIMEOUT, self::PD_CONNECT_TIMEOUT);
-            $this->curl->setOption(CURLOPT_RETURNTRANSFER, true);
-            $this->curl->setOption(CURLOPT_CUSTOMREQUEST, 'PUT');
-            $this->curl->setOption(CURLOPT_POSTFIELDS, json_encode($orderData));
-            $this->curl->post(self::PD_ORDERS_API_URL, $orderData);
-            $response = $this->curl->getBody();
+            $curl->setHeaders(['Content-Type' => 'application/json']);
+            $curl->setTimeout(self::PD_REQUEST_TIMEOUT);
+            $curl->setOption(CURLOPT_CONNECTTIMEOUT, self::PD_CONNECT_TIMEOUT);
+            $curl->setOption(CURLOPT_RETURNTRANSFER, true);
+            $curl->setOption(CURLOPT_CUSTOMREQUEST, 'PUT');
+            // The JSON body is set as a user option, which overrides the
+            // POSTFIELDS that post() builds from its (empty) params.
+            $curl->setOption(CURLOPT_POSTFIELDS, $payload);
+            $curl->post(self::PD_ORDERS_API_URL, []);
+            $response = $curl->getBody();
 
-            $status = (int)$this->curl->getStatus();
+            $status = (int)$curl->getStatus();
             if ($status >= 400) {
                 $this->logger->warning(
                     'eKomi order export: Plugins Dashboard responded with HTTP ' . $status
