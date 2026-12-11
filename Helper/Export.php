@@ -104,14 +104,21 @@ class Export extends AbstractHelper
         $response = [];
         $stores = $this->getStores();
         foreach ($stores as $storeId => $storeName) {
-            if (!$this->dataHelper->getIsActive($storeId) ||
-                $this->dataHelper->getExportMethod($storeId) !== self::EXPORT_METHOD_CRON
-            ) {
-                continue;
-            }
+            // One failing store must not stop the export of the others.
+            try {
+                if (!$this->dataHelper->getIsActive($storeId) ||
+                    $this->dataHelper->getExportMethod($storeId) !== self::EXPORT_METHOD_CRON
+                ) {
+                    continue;
+                }
 
-            $orders = $this->getOrders($storeId);
-            $response[$storeId] = $this->processOrders($orders, $storeId);
+                $orders = $this->getOrders($storeId);
+                $response[$storeId] = $this->processOrders($orders, $storeId);
+            } catch (\Exception $e) {
+                $this->logStoreFailure($storeId, $e);
+            } catch (\Throwable $e) {
+                $this->logStoreFailure($storeId, $e);
+            }
         }
 
         return $response;
@@ -181,6 +188,24 @@ class Export extends AbstractHelper
         }
 
         return $response;
+    }
+
+    /**
+     * @param int|string $storeId
+     * @param \Exception|\Throwable $e
+     * @return void
+     */
+    private function logStoreFailure($storeId, $e)
+    {
+        try {
+            $this->logger->error(
+                'eKomi cron order export failed for store ' . $storeId . ': ' . $e->getMessage()
+            );
+        } catch (\Exception $logException) {
+            // Never let logging stop the export loop.
+        } catch (\Throwable $logException) {
+            // Never let logging stop the export loop.
+        }
     }
 
     /**

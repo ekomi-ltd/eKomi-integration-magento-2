@@ -286,6 +286,7 @@ Our eKomi headquarters in Berlin is the best place to start if you need help wit
   - A fresh HTTP client per request (created lazily at send time), with the correct `Content-Type: application/json` header.
   - Payloads that can't be JSON-encoded are logged and skipped.
   - Any export error is caught and logged, both in the order-save observer and per order in the cron export.
+  - The cron export continues with the next store if one store fails, for example on a configuration read error.
 - **After upgrading**, run:
   1.  `php bin/magento setup:upgrade`
   2.  `php bin/magento setup:di:compile` (in production mode)
