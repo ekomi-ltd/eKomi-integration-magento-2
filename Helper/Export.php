@@ -161,10 +161,10 @@ class Export extends AbstractHelper
     public function processOrders($orders, $storeId)
     {
         $response = [];
+        $statuses = explode(',', (string)$this->dataHelper->getOrderStatus($storeId));
         foreach ($orders as $order) {
             // One failing order must not stop the export of the others.
             try {
-                $statuses = explode(',', (string)$this->dataHelper->getOrderStatus($storeId));
                 if ((is_array($statuses) && !empty($statuses) && !in_array($order->getStatus(), $statuses))) {
                     continue;
                 }

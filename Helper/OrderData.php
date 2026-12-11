@@ -63,7 +63,7 @@ class OrderData extends AbstractHelper
      * @param Curl $curl Kept for backward compatibility, no longer used for requests.
      * @param Data $dataHelper
      * @param LoggerInterface $logger
-     * @param CurlFactory|null $curlFactory
+     * @param CurlFactory|null $curlFactory Optional; a Curl client is created lazily per request.
      */
     public function __construct(
         Curl $curl,
@@ -75,11 +75,26 @@ class OrderData extends AbstractHelper
         $this->curl = $curl;
         $this->dataHelper = $dataHelper;
         $this->logger = $logger;
-        // Optional and untyped for backward compatibility (stale generated DI
-        // code) and PHP 5.5-8.5 support; resolved via ObjectManager if absent.
-        $this->curlFactory = $curlFactory instanceof CurlFactory
-            ? $curlFactory
-            : ObjectManager::getInstance()->get(CurlFactory::class);
+        // Optional and untyped for backward compatibility. Only stored here:
+        // nothing is resolved in the constructor, because CurlFactory is
+        // generated code and resolving it could fail while the observer is
+        // being built (outside its try/catch). See createCurlClient().
+        $this->curlFactory = $curlFactory;
+    }
+
+    /**
+     * Creates a fresh Curl client for one request. Called inside the
+     * try/catch of sendOrderData(), so any failure here is caught and logged.
+     *
+     * @return Curl
+     */
+    private function createCurlClient()
+    {
+        if (is_object($this->curlFactory) && method_exists($this->curlFactory, 'create')) {
+            return $this->curlFactory->create();
+        }
+
+        return ObjectManager::getInstance()->create(Curl::class);
     }
 
     /**
@@ -90,9 +105,25 @@ class OrderData extends AbstractHelper
      */
     public function isExportable($orderData)
     {
-        return is_array($orderData)
-            && !empty($orderData['shop_id'])
-            && !empty($orderData['order_data']);
+        $reason = null;
+        if (!is_array($orderData)) {
+            $reason = 'no payload';
+        } elseif (empty($orderData['shop_id'])) {
+            $reason = 'no shop id configured';
+        } elseif (empty($orderData['order_data'])) {
+            $reason = 'no order data';
+        }
+
+        if ($reason === null) {
+            return true;
+        }
+
+        $transactionId = is_array($orderData) && isset($orderData['order_data']['transaction_id'])
+            ? $orderData['order_data']['transaction_id']
+            : 'unknown';
+        $this->logger->info('eKomi order export skipped for order ' . $transactionId . ': ' . $reason);
+
+        return false;
     }
 
     /**
@@ -219,7 +250,7 @@ class OrderData extends AbstractHelper
         $response = null;
         try {
             $payload = json_encode($orderData);
-            if ($payload === false || json_last_error() !== JSON_ERROR_NONE) {
+            if ($payload === false) {
                 $transactionId = isset($orderData['order_data']['transaction_id'])
                     ? $orderData['order_data']['transaction_id']
                     : 'unknown';
@@ -230,9 +261,10 @@ class OrderData extends AbstractHelper
                 return null;
             }
 
-            // Fresh client per request, so method, payload and timeouts never
-            // leak into other users of a shared Curl instance.
-            $curl = $this->curlFactory->create();
+            // Fresh client per request (created lazily, inside this try), so
+            // method, payload and timeouts never leak into other users of a
+            // shared Curl instance.
+            $curl = $this->createCurlClient();
             // Magento's Curl client expects headers as name => value pairs.
             // The Plugins Dashboard reads the raw JSON request body.
             $curl->setHeaders(['Content-Type' => 'application/json']);
