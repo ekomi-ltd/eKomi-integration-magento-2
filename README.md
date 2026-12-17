@@ -235,7 +235,7 @@ Our eKomi headquarters in Berlin is the best place to start if you need help wit
 
 · Development status: Stable
 
-· Last modified: 2026-Dec-11
+· Last modified: 2026-Feb-24
 
 
 
@@ -273,13 +273,13 @@ Our eKomi headquarters in Berlin is the best place to start if you need help wit
 | 2.5.13  | zip (172.3 kB) | 2024-Feb-05 |
 | 2.5.14  | zip (172.3 kB) | 2025-Jul-15 |
 | 2.5.15  | zip (172.5 kB) | 2026-Feb-24 |
-| 2.5.16  | zip (280.7 kB) | 2026-Dec-11 |
 
 ### Release notes
 
-#### 2.5.16
+#### Unreleased
 
 - PHP 8.5 compatibility.
+- 255-character limit on Exclude Products field (with live UI counter and server-side validation).
 - The order export can no longer break order saving or checkout when the eKomi API is slow or unreachable:
   - Logger calls are compatible with Monolog 2 and 3 (Magento 2.4.7+/2.4.8).
   - Explicit HTTP timeouts: 10 s per request, 3 s to connect.
