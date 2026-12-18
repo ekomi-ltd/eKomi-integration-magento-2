@@ -1,0 +1,38 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"
+     role="img" aria-label="eKomi icon">
+  <!--
+    eKomi official icon — circular badge with gradient background
+    Source: provided by eKomi design team (PRD-3465, 2026-11-03)
+    Use for: favicon, app icon, small badge contexts
+    Brand gradient: #3E9545 → #47AF50
+    Border ring: #6ECF76
+  -->
+  <rect width="40" height="40" rx="20" fill="url(#paint0_linear_452_1455)"/>
+  <g filter="url(#filter0_d_452_1455)">
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M8.56187 19.1918C7.90293 19.1918 7.49106 19.7581 7.54253 20.9009L9.47817 20.6126C9.47817 19.6242 9.14875 19.1918 8.56187 19.1918ZM7.64557 21.6834C7.75881 22.4968 8.17058 22.8984 8.98394 22.8984C9.63258 22.8984 10.1269 22.7542 10.4254 22.5998L10.7859 23.5984C10.3534 23.8146 9.73563 24 8.79864 24C7.09987 24 6.1217 22.8777 6.1217 21.1068C6.1217 19.3668 7.02781 18.2445 8.62363 18.2445C10.2298 18.2445 11.0432 19.3359 10.9711 21.2098L7.64557 21.6834Z" fill="white"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M15.3981 23.897L13.6478 20.3861H13.6272V23.897H11.9695V16.8134H13.6272V20.0051H13.6478L15.429 16.8134H17.1381L15.1304 20.0669L17.272 23.897H15.3981Z" fill="white"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M19.8766 24C18.2704 24 17.4262 22.7748 17.4262 21.1171C17.4262 19.4595 18.2704 18.2445 19.8663 18.2445C21.4827 18.2445 22.327 19.4595 22.327 21.1171C22.327 22.7748 21.4827 24 19.8766 24ZM19.8766 19.2433C19.1662 19.2433 19.0221 20.1081 19.0221 21.0965C19.0221 22.0953 19.1765 22.9086 19.8766 22.9086C20.587 22.9086 20.7312 22.0953 20.7312 21.0965C20.7312 20.1081 20.587 19.2433 19.8766 19.2433Z" fill="white"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M29.4722 23.897V20.0051C29.4722 19.583 29.2252 19.2536 28.6691 19.2536C28.3911 19.2536 28.1543 19.3359 27.969 19.5212V23.897H26.3629V19.9846C26.3629 19.5419 26.0539 19.2536 25.4979 19.2536C25.2097 19.2536 25.045 19.2844 24.8492 19.3565V23.897H23.2432V18.6564C23.8609 18.3784 24.5198 18.2445 25.4876 18.2445C26.4039 18.2445 26.9291 18.4916 27.2483 18.8006C27.5982 18.502 28.1646 18.2445 29.081 18.2445C30.3989 18.2445 31.0783 19.0271 31.0783 20.0051V23.897H29.4722Z" fill="white"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M32.2208 23.897H33.827V18.3475H32.2208V23.897ZM33.024 17.5033C32.5502 17.5033 32.1694 17.1737 32.1694 16.7517C32.1694 16.3398 32.5502 16 33.024 16C33.4976 16 33.8784 16.3398 33.8784 16.7517C33.8784 17.1737 33.4976 17.5033 33.024 17.5033Z" fill="white"/>
+  </g>
+  <rect x="2" y="2" width="36" height="36" rx="18" stroke="#6ECF76"/>
+  <defs>
+    <filter id="filter0_d_452_1455" x="2.1217" y="14" width="35.7567" height="16"
+            filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" type="matrix"
+                     values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="2"/>
+      <feGaussianBlur stdDeviation="2"/>
+      <feComposite in2="hardAlpha" operator="out"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0"/>
+      <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_452_1455"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_452_1455" result="shape"/>
+    </filter>
+    <linearGradient id="paint0_linear_452_1455" x1="11" y1="35.5" x2="30" y2="5.5"
+                    gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3E9545"/>
+      <stop offset="1" stop-color="#47AF50"/>
+    </linearGradient>
+  </defs>
+</svg>

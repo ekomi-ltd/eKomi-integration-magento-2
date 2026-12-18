@@ -1,8 +1,18 @@
 <?php
 /**
- * Loads the Exclude Products counter JS only on the eKomi config section.
+ * Injects eKomi modern styles, logo URLs, and RequireJS component on eKomi configuration section.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
  */
+$dataHelper = \Magento\Framework\App\ObjectManager::getInstance()->get(\Ekomi\EkomiIntegration\Helper\Data::class);
+$storeId = $block->getRequest()->getParam('store', 0);
+$isActive = (bool)$dataHelper->getIsActive($storeId);
+$logoUrl = $block->getViewFileUrl('Ekomi_EkomiIntegration::images/ekomi-logo.png');
+$wordmarkUrl = $block->getViewFileUrl('Ekomi_EkomiIntegration::images/ekomi-wordmark.svg');
 ?>
 <script>
-require(['Ekomi_EkomiIntegration/js/exclude-products-counter']);
+    window.ekomiIsActive = <?= json_encode($isActive) ?>;
+    window.ekomiLogoUrl = <?= json_encode($logoUrl) ?>;
+    window.ekomiWordmarkUrl = <?= json_encode($wordmarkUrl) ?>;
+    require(['Ekomi_EkomiIntegration/js/ekomi-settings']);
 </script>
