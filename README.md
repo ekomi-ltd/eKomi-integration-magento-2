@@ -235,7 +235,7 @@ Our eKomi headquarters in Berlin is the best place to start if you need help wit
 
 · Development status: Stable
 
-· Last modified: 2026-Feb-24
+· Last modified: 2026-Dec-29
 
 
 
@@ -273,20 +273,19 @@ Our eKomi headquarters in Berlin is the best place to start if you need help wit
 | 2.5.13  | zip (172.3 kB) | 2024-Feb-05 |
 | 2.5.14  | zip (172.3 kB) | 2025-Jul-15 |
 | 2.5.15  | zip (172.5 kB) | 2026-Feb-24 |
+| 3.0.0   | zip (104.9 kB) | 2026-Dec-29 |
 
 ### Release notes
 
-#### Unreleased
+#### 3.0.0
 
-- PHP 8.5 compatibility.
-- 255-character limit on Exclude Products field (with live UI counter and server-side validation).
-- The order export can no longer break order saving or checkout when the eKomi API is slow or unreachable:
-  - Logger calls are compatible with Monolog 2 and 3 (Magento 2.4.7+/2.4.8).
-  - Explicit HTTP timeouts: 10 s per request, 3 s to connect.
-  - A fresh HTTP client per request (created lazily at send time), with the correct `Content-Type: application/json` header.
-  - Payloads that can't be JSON-encoded are logged and skipped.
-  - Any export error is caught and logged, both in the order-save observer and per order in the cron export.
-  - The cron export continues with the next store if one store fails, for example on a configuration read error.
+- Modernized Magento 2 Admin settings UI with native responsive layout, selection cards, status chips, and official brand assets.
+- Added unsaved changes confirmation modal with Back button navigation interception.
+- Implemented 255-character maximum constraint on Exclude Products field with live UI counter and server validation.
+- Failure-safe cURL order export with explicit 10s request / 3s connect timeouts (API outages never break checkout/order save).
+- Monolog 3 compatibility (Magento 2.4.7+ / 2.4.8).
+- Added PHP 8.5 compatibility.
+- Dynamic Turnaround Time field dependency handling.
 - **After upgrading**, run:
   1.  `php bin/magento setup:upgrade`
   2.  `php bin/magento setup:di:compile` (in production mode)
