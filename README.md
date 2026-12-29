@@ -46,7 +46,7 @@ The eKomi product review container allows an easy integration of eKomi Reviews a
 
 ## System Requirements
 
--   PHP version 5.5 or greater (including PHP 8.0, 8.1, 8.2, 8.3, 8.4)
+-   PHP version 5.5 or greater (including PHP 8.0, 8.1, 8.2, 8.3, 8.4, 8.5)
 
 -   MySQL version 5.6 or greater
 
@@ -235,7 +235,7 @@ Our eKomi headquarters in Berlin is the best place to start if you need help wit
 
 · Development status: Stable
 
-· Last modified: 2026-Feb-24
+· Last modified: 2026-Dec-29
 
 
 
@@ -273,3 +273,22 @@ Our eKomi headquarters in Berlin is the best place to start if you need help wit
 | 2.5.13  | zip (172.3 kB) | 2024-Feb-05 |
 | 2.5.14  | zip (172.3 kB) | 2025-Jul-15 |
 | 2.5.15  | zip (172.5 kB) | 2026-Feb-24 |
+| 3.0.0   | zip (104.9 kB) | 2026-Dec-29 |
+
+### Release notes
+
+#### 3.0.0
+
+- Modernized Magento 2 Admin settings UI with native responsive layout, selection cards, status chips, and official brand assets.
+- Added unsaved changes confirmation modal with Back button navigation interception.
+- Implemented 255-character maximum constraint on Exclude Products field with live UI counter and server validation.
+- Failure-safe cURL order export with explicit 10s request / 3s connect timeouts (API outages never break checkout/order save).
+- Monolog 3 compatibility (Magento 2.4.7+ / 2.4.8).
+- Added PHP 8.5 compatibility.
+- Dynamic Turnaround Time field dependency handling.
+- **After upgrading**, run:
+  1.  `php bin/magento setup:upgrade`
+  2.  `php bin/magento setup:di:compile` (in production mode)
+  3.  `php bin/magento cache:flush`
+
+Planned follow-up (not part of this release): move the real-time order export out of the order-save request into a message queue.

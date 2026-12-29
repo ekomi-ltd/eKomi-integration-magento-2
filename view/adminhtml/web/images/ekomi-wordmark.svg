@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 80" role="img"
+     aria-label="eKomi — The Feedback Company">
+  <!--
+    eKomi wordmark logo — transparent background
+    Source: recreated from logo_header1.png (ekomi.de/de), verified 2026-11-03
+    Use for: plugin header, admin panel, documentation
+    Brand green  : #29a00a  (rgb 41,160,10)
+    Dark dot     : #1a6e00
+    Tagline grey : #555555
+    Transparent background — works on any light surface (white card, #f5f7fa bg)
+  -->
+
+  <!-- "eKomi" wordmark in brand green -->
+  <text
+    x="0" y="58"
+    font-family="'Arial Black', 'Arial Bold', Arial, Helvetica, sans-serif"
+    font-size="66"
+    font-weight="900"
+    fill="#29a00a"
+    letter-spacing="-1"
+  >eKomi</text>
+
+  <!-- Dark green dot above the "i" — brand detail -->
+  <circle cx="285" cy="10" r="9" fill="#1a6e00"/>
+
+  <!-- "THE FEEDBACK COMPANY" tagline -->
+  <text
+    x="3" y="76"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="13"
+    font-weight="400"
+    fill="#555555"
+    letter-spacing="2.5"
+  >THE FEEDBACK COMPANY</text>
+</svg>

@@ -1,0 +1,21 @@
+<?php
+/**
+ * Injects eKomi modern styles, logo URLs, and RequireJS component on eKomi configuration section.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ */
+$dataHelper = \Magento\Framework\App\ObjectManager::getInstance()->get(\Ekomi\EkomiIntegration\Helper\Data::class);
+$storeId = $block->getRequest()->getParam('store', 0);
+$isActive = (bool)$dataHelper->getIsActive($storeId);
+$shopId = trim((string)$dataHelper->getShopId($storeId));
+$shopPw = trim((string)$dataHelper->getShopPw($storeId));
+$isVerified = $isActive && $shopId !== '' && $shopPw !== '';
+$logoUrl = $block->getViewFileUrl('Ekomi_EkomiIntegration::images/ekomi-logo.png');
+$wordmarkUrl = $block->getViewFileUrl('Ekomi_EkomiIntegration::images/ekomi-wordmark.svg');
+?>
+<script>
+    window.ekomiIsActive = <?= json_encode($isVerified) ?>;
+    window.ekomiLogoUrl = <?= json_encode($logoUrl) ?>;
+    window.ekomiWordmarkUrl = <?= json_encode($wordmarkUrl) ?>;
+    require(['Ekomi_EkomiIntegration/js/ekomi-settings']);
+</script>
